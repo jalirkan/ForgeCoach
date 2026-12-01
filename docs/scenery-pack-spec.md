@@ -2892,22 +2892,43 @@ never mirrored. A half with a land the five do not name (a `wastes` slot,
 1.11) has no place and is drawn as before.
 
 **The file.** `places.json`, at the root of its own URL: ForgeCoach's is
-`https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7/places.json`,
+`https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v9/places.json`,
 loaded on 1.20's condition (the pack is ForgeCoach's own, with the
 whole-half flag and without; never with `?scenes=off`, nor `?places=off`).
 On that same condition the page's `?places=places-v<n>` (exactly `places-v`
 and digits; any other value is ignored) loads that tag's `places.json` instead,
 `https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v<n>/`, so a
 new pack can be looked at on the live site before it is pinned
-(`#ambience?places=places-v8`); like `?places=off` it is for the page only,
+(`#ambience?places=places-v10`, for a tag published after the pin); like `?places=off` it is for the page only,
 never stored, and has no Settings row; `?places=off` and `?scenes=off` still
 load none. The
-pictures may live at other refs (places-v7 names its files at one,
-`@places-v7-p1`, all 31 places, 36.7 MB, under jsDelivr's 50 MB, which is per
-ref, as places-v6 did at `@places-v6-p1`, 38.0 MB, and places-v5 at
-`@places-v5-p1`, 38.4 MB; places-v4 named two, `@places-v4-p1`, 30 places,
-39.3 MB, and `@places-v4-p2`, Istanbul, 1.8 MB.
-places-v7 (2026-11-27) is every place's boards from before the one-hand
+pictures may live at other refs (places-v9 names its files at two,
+`@places-v9-p1`, 20 places, 38.9 MB, and `@places-v9-p2`, 11 places, 21.9 MB,
+each under jsDelivr's 50 MB, which is per ref, as places-v8 named the same
+files at `@places-v8-p1` and `@places-v8-p2`; places-v7 named one,
+`@places-v7-p1`, all 31 places, 36.7 MB, as places-v6 did at `@places-v6-p1`,
+38.0 MB, and places-v5 at `@places-v5-p1`, 38.4 MB; places-v4 named two,
+`@places-v4-p1`, 30 places, 39.3 MB, and `@places-v4-p2`, Istanbul, 1.8 MB.
+places-v9 (2026-12-01) is places-v8's pictures, byte for byte, with every
+base's `horizon` and `subjectBand` (desktop and phone) carried over from
+places-v7: places-v8 had re-measured each picture's horizon from the new
+paint, and it moved by more than 0.05 of the height in 10 places with neither
+reading reliably the true line, while the quality pass keeps every place's
+layout and the board frames a picture by that number. places-v8 (2026-12-01)
+was the quality pass's first index, published and never pinned
+(`~/scenery-packs/scenes-v1/tools/quality.py`): places-v7's pictures were the
+low-resolution concept drafts, and every board of every place is painted again
+at 1920x600 from its v7 board (FLUX.2 klein edit, 16 steps), the concept
+untouched -- the same sites, the same six stages per land, the same layout. A
+stage board still differs from the bare picture only inside its own land's
+site; between stages the backdrop is one painting (it stands still); what is
+built is as crisp as its concept board; and each phone canvas has its sky and
+ground bands painted again and fitted to the picture. From places-v8 the pack
+step has three gates: fine detail against the v7 board (amplitude, at least
+85%), content drift from the concept board, and no hard edge where a land's
+ground ends. The pieces were cut again from the new paintings, so their boxes
+differ a little from v7's.
+places-v7 (2026-11-27) was every place's boards from before the one-hand
 repaint (places-v5), every pixel of them, moved to the repaint's colour and
 light at large scale only -- one smooth gain field per place
 (`~/scenery-packs/scenes-v1/tools/sharp.py`). The repaint had unified the look
@@ -2928,7 +2949,7 @@ places, layout and shapes with every picture repainted by one hand in one
 light; places-v4 (2026-11-24) is places-v3 re-laid -- 9 places re-laid and 5
 mirrored so every place keeps its lands left to right in the geography's
 order (Cape Town, Zanzibar and Kathmandu kept one land out of order until
-places-v6, and places-v7 keeps them in order), for 1.23's camera move; its shapes are v3's). A file
+places-v6, and places-v7 to v9 keep them in order), for 1.23's camera move; its shapes are v3's). A file
 that does not load or does not validate, or whose every place is refused,
 means **no places** -- never an error on the board -- and the halves are drawn
 as before (1.20 / 1.21). `scenes.json` is fetched beside `places.json`, never
@@ -2941,31 +2962,31 @@ every place has loaded clean.
 {
   "schema": 1,
   "spec": "1.22",
-  "name": "places-v7",
+  "name": "places-v9",
   "author": "jalirkan",
   "license": "CC BY 4.0",
   "places": {
     "island+swamp+plains+mountain": {
       "slug": "cartagena",
       "name": "Cartagena de Indias",
-      "ref": "places-v7-p1",
+      "ref": "places-v9-p2",
       "lands": ["island", "swamp", "plains", "mountain"],
       "half": {
-        "src": "https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7-p1/places/cartagena/d/base.webp",
-        "width": 2560, "height": 800, "bytes": 185828,
+        "src": "https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v9-p2/places/cartagena/d/base.webp",
+        "width": 2560, "height": 800, "bytes": 319622,
         "subjectBand": [0.05, 0.581], "horizon": 0.4805,
-        "focal": { "x": 0.4984, "y": 0.4875 }, "safe": { "x": 0, "y": 0.1525, "w": 0.9969, "h": 0.67 },
+        "focal": { "x": 0.5, "y": 0.475 }, "safe": { "x": 0, "y": 0.0675, "w": 1, "h": 0.815 },
         "phone": {
-          "src": "https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7-p1/places/cartagena/w/base.webp",
-          "width": 2560, "height": 1408, "bytes": 336486,
+          "src": "https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v9-p2/places/cartagena/w/base.webp",
+          "width": 2560, "height": 1408, "bytes": 522226,
           "subjectBand": [0.2557, 0.5574], "horizon": 0.5003,
-          "focal": { "x": 0.4984, "y": 0.5043 }, "safe": { "x": 0, "y": 0.3139, "w": 0.9969, "h": 0.3807 }
+          "focal": { "x": 0.5, "y": 0.4972 }, "safe": { "x": 0, "y": 0.2656, "w": 1, "h": 0.4631 }
         }
       },
       "layers": {
         "island": [
-          { "half":  { "src": "…/places/cartagena/d/island-1.webp", "x": 0.0051, "y": 0.6412, "w": 0.0922, "h": 0.2125, "width": 236, "height": 170, "bytes": 6902 },
-            "phone": { "src": "…/places/cartagena/d/island-1.webp", "x": 0.0051, "y": 0.5916, "w": 0.0922, "h": 0.1207, "width": 236, "height": 170, "bytes": 6902 } },
+          { "half":  { "src": "…/places/cartagena/d/island-1.webp", "x": 0, "y": 0.6112, "w": 0.116, "h": 0.305, "width": 297, "height": 244, "bytes": 18404 },
+            "phone": { "src": "…/places/cartagena/d/island-1.webp", "x": 0, "y": 0.5746, "w": 0.116, "h": 0.1733, "width": 297, "height": 244, "bytes": 18404 } },
           "… five more: stages 2 to 6"
         ],
         "swamp": ["… six"], "plains": ["… six"], "mountain": ["… six"]
@@ -2980,7 +3001,7 @@ every place has loaded clean.
   **must carry its `phone` picture** (a place is drawn on a desktop and a phone
   alike). Both MUST declare `width` and `height` (every piece is placed in
   fractions of its base, so a base without its pixel size is refused, never
-  given 1.5's default size). Nothing assumes the phone base's shape. places-v3's (and v4's to v7's)
+  given 1.5's default size). Nothing assumes the phone base's shape. places-v3's (and v4's to v9's)
   phone base is the desktop panorama with sky above and near ground below,
   1.82 : 1 (2560 × 1408, the desktop base 320 px down it and 288 px of ground
   under it), because a phone's half of the board measures 2.14 : 1 with one
@@ -2998,7 +3019,7 @@ every place has loaded clean.
   top-left: the piece is drawn stretched to exactly that box. `width` /
   `height` are its pixel size (information); `bytes` its declared size. A
   phone piece may be the same file as the land's desktop piece at another
-  box (places-v3 to v7: the desktop pieces, placed in the taller phone base; a few
+  box (places-v3 to v9: the desktop pieces, placed in the taller phone base; a few
   that touch the old top or bottom edge get a file of their own). The reader
   keys a piece on screen by its file, box AND stage, and counts each file's
   bytes once.
@@ -3029,7 +3050,7 @@ above 1.001: the painters' fractions are rounded).
    without.
 3. **Composed** = the base framed exactly as a scene is (1.5's crop about its
    focal point and safe rect, the phone base on a phone-shaped half by the
-   1.5 rule: the shape nearer the half's on a log scale, so with places-v7 a
+   1.5 rule: the shape nearer the half's on a log scale, so with places-v9 a
    desktop half narrower than about 2.41 : 1 draws the phone base too, which
    fits it better), never mirrored, never panned; and **inside the same frame**,
    above the base, one picture per live land in the geography's order -- that
@@ -3069,8 +3090,8 @@ above 1.001: the painters' fractions are rounded).
 - **Warm ahead**: once a place is drawn, the next stage's piece of every live
   land (stage + 1, at the shape in use). Other places' bases are not warmed.
 
-**Budgets.** The manifest at most **2 MB** (refused unread past it; places-v7's
-is 214,481 bytes). As warnings: a place's declared files (both bases and every
+**Budgets.** The manifest at most **2 MB** (refused unread past it; places-v9's
+is 214,605 bytes). As warnings: a place's declared files (both bases and every
 piece at both shapes) past **8 MB**, and any one ref's past **45 MB**
 (jsDelivr's 50 MB).
 
@@ -3086,14 +3107,14 @@ A first Forest: the half holds Cartagena until Istanbul's base and its five
 pieces have loaded, then cross-fades to Istanbul. On a phone the half draws
 `cartagena/w/base.webp` (2560 × 1408, the same panorama with sky above and
 near ground below) and the same four piece files from `cartagena/d/` at their phone boxes
-(island-1's, for one, at y 0.5916 and h 0.1207 of the phone base against y
-0.6412 and h 0.2125 of the desktop one: 320 + 0.6412 × 800 = 833 px of 1408); none of Cartagena's phone pieces needs
-a file of its own (41 do across places-v7, under `w/`; 52 on places-v6, 54 on places-v5). The caption:
+(island-1's, for one, at y 0.5746 and h 0.1733 of the phone base against y
+0.6112 and h 0.305 of the desktop one: 320 + 0.6112 × 800 = 809 px of 1408); none of Cartagena's phone pieces needs
+a file of its own (66 do across places-v9, under `w/`, as on places-v8; 41 on places-v7, 52 on places-v6, 54 on places-v5). The caption:
 "Cartagena de Indias: Island 2, Swamp 1, Plains 3, Mountain 1".
 
 **The walk with places.** `storyboard.test.ts` walks every state of 0–6
 lands a colour (three arrival orders, the duals) at both shapes, with the
-flag and without, on places-v7: every state with lands is its place alone,
+flag and without, on places-v9: every state with lands is its place alone,
 every colour on screen, and the caption names the place and every land. The
 caption is read from its land list only ("…: Island 2, Forest 1"), since a
 name may hold a land word: "Hawaii, the Big Island", "Cambodia's rice plains
@@ -3112,7 +3133,7 @@ out); a failed piece a hidden `[data-piece-failed]` mark.
 `base`, `pairFullHold`), `src/ambience/pack.ts` (`loadPlaces`; scenes only
 without places), `src/ambience/prefs.ts` (`FORGECOACH_PLACES_URL`,
 `placesUrlOf`, `?places=off`, `?places=places-v<n>` / `placesTagUrl`), SceneryStrip (`PlacePanel`,
-`PlaceLandPiece`); `places.test.ts`, `places-v7.test.ts`,
+`PlaceLandPiece`); `places.test.ts`, `places-v9.test.ts`,
 `placesDom.test.tsx`, `storyboard.test.ts` and `e2e/ambience.e2e.mjs`
 (step 8, the manifest and pictures served from disk) hold it.
 
@@ -3206,9 +3227,9 @@ its place in B's frame as drawn, not in a frame at B's offset.
 
 **Edges: three layers while a move runs.** With a pan in the map neither
 moving frame can cover the half for the whole move -- at e = 0.42 of
-Araucanía → Hawaii (places-v7, as v4: s 0.837, tx 0.298; v5 and v6: 0.833, 0.302) the incoming frame is drawn at
-0.42 + 0.58/0.837 = 1.113 times its size, shifted 0.125 − 1.113 × 0.298 =
-−0.206, so it spans −0.206 to 0.906 of the half, and right of it only the
+Araucanía → Hawaii (places-v9, as v8: s 0.821, tx 0.306; places-v7, as v4: 0.837, 0.298; v5 and v6: 0.833, 0.302) the incoming frame is drawn at
+0.42 + 0.58/0.821 = 1.126 times its size, shifted 0.129 − 1.126 × 0.306 =
+−0.216, so it spans −0.216 to 0.910 of the half, and right of it only the
 fading old frame stood over the half's dark background, a dark band with a
 hard edge. So while a move runs the half draws three layers, bottom to top:
 
@@ -3239,30 +3260,33 @@ pop. Holding is the simpler of the two soft ends and never leaves a frame
 with a transform or a mask; the cost is that the board shows B for at most
 the rest of one cross-fade after A is back.)
 
-**On places-v7** (the live pack, places-v4's boards in the repaint's light,
-every place in the geography's order): of the 75 steps that add one colour,
-**74 move and 1 is refused**, at both shapes -- Valley of Mexico →
-Santorini, on the scale, as on places-v4: their one shared land, the
-mountain, is 0.7375 of the frame wide in Valley of Mexico and 0.3676 in
-Santorini (s 0.498, just outside [0.5, 2]), the boxes of the boards before
-the repaint, whose pieces v7 keeps (places-v5's and v6's repainted pieces
-made them 0.7336 and 0.3785, s 0.516, and the step moved). **3** of the 74
-leave a shared land untracked, Zanzibar, Cartagena and Sabah → Istanbul, as
-on places-v6 -- the three four-land places that hold both an island and a
-swamp, because Istanbul's swamp stands over its island, both from the left
-edge, with the swamp's centre (0.158) left of the island's (0.239):
-Zanzibar → Istanbul moves on its island, plains and forest and its swamp
-cross-fades (s 0.749), Cartagena → Istanbul on its swamp, plains and
-mountain with its island untracked (s 1.433), Sabah → Istanbul on its
-island, forest and mountain with its swamp untracked (s 0.867). The steps
-into the three rolled places track every shared land: Sicily → Cape Town on
-its island, plains and mountain (s 1.168), Kolkata → Zanzibar on its island,
-swamp and forest (s 1.094), Alexandria → Zanzibar on its island, swamp and
-plains (s 0.791), Tenochtitlan → Kathmandu on its swamp, plains and mountain
-(s 1.117). Cusco → Sicily, Lisbon → Sicily, Angkor → Cambodia, Kyoto →
-Cambodia, Venice → Lisbon, Araucanía → Hawaii (s 0.837: the view pulls back
-and the sea opens on the left) and Tahiti → Hawaii move on every shared
-land.
+**On places-v9** (the live pack, the quality pass: places-v7's boards painted
+again, the pieces cut again from the new paintings, places-v7's horizons, every
+place in the geography's order; places-v8, the same boxes with re-measured
+horizons, gave the same counts): of the 75 steps that add one colour, **all 75 move and
+none is refused**, at both shapes. Valley of Mexico → Santorini moves on its
+one shared land, the mountain, just above the scale limit: the mountain is
+0.7523 of the frame wide in Valley of Mexico and 0.3793 in Santorini, s 0.504
+(`0.504,0.541,0.263`; on a phone ty 0.262), under the same rule, [0.5, 2].
+**3** of the 75 leave a shared land untracked, Zanzibar, Cartagena and Sabah →
+Istanbul, as on places-v6 and v7 -- the three four-land places that hold both
+an island and a swamp, because Istanbul's swamp stands over its island, both
+from the left edge, with the swamp's centre (0.154) left of the island's
+(0.237): Zanzibar → Istanbul moves on its island, plains and forest and its
+swamp cross-fades (s 0.759), Cartagena → Istanbul on its swamp, plains and
+mountain with its island untracked (s 1.431), Sabah → Istanbul on its island,
+forest and mountain with its swamp untracked (s 0.879). The steps into the
+three rolled places track every shared land: Sicily → Cape Town on its
+island, plains and mountain (s 1.138), Kolkata → Zanzibar on its island,
+swamp and forest (s 1.103), Alexandria → Zanzibar on its island, swamp and
+plains (s 0.796), Tenochtitlan → Kathmandu on its swamp, plains and mountain
+(s 1.125). Cusco → Sicily, Lisbon → Sicily, Angkor → Cambodia, Kyoto →
+Cambodia, Venice → Lisbon, Araucanía → Hawaii (s 0.821: the view pulls back
+and the sea opens on the left) and Tahiti → Hawaii move on every shared land.
+(On places-v7, 2026-11-27, whose pieces were the boards before the repaint,
+74 moved and 1 was refused, Valley of Mexico → Santorini at s 0.498 -- the
+mountain 0.7375 and 0.3676 of the frame wide, as on places-v4 -- with the
+same 3 untracked.)
 
 **On places-v6** (2026-11-26, every place in the geography's order): of
 the 75 steps that add one colour, **all 75 move and none is refused**, at
@@ -3301,20 +3325,21 @@ land untracked, and 1 refused.)
 **Worked example: Cusco → Sicily.** A half with one Plains and one Mountain
 draws Cusco (`plains+mountain`); an Island arrives, and the place is Sicily
 (`island+plains+mountain`). On a desktop, the lands' boxes (union of six
-pieces, places-v7; on places-v5 and v6 the repaint's boxes gave 0.648, 0.358,
-0.110): Cusco's plains 0.0199–0.4938 (cx 0.2569), its mountain
-0.4777–0.9816 (cx 0.7297); Sicily's plains 0.3355–0.6996 (cx 0.5175), its
-mountain 0.6832–0.9848 (cx 0.8340). Two shared lands: the line through
-(0.2569, 0.5175) and (0.7297, 0.8340) gives s = 0.3165 / 0.4728 = **0.669**
-and tx = 0.5175 − 0.669 × 0.2569 = **0.346**; the horizons 0.6213 (Cusco) and
-0.5595 (Sicily) give ty = 0.5595 − 0.669 × 0.6213 = **0.144**. The old frame
-goes from the identity to `scale(0.669)` moved 34.6% of its width right and
-14.4% of its height down -- the view pulls back; the moving new frame comes in from `scale(1.494)` moved 51.6% of its
-width left and 21.5% of its height up, and settles at the identity. Through
+pieces, places-v9; places-v8's horizons gave ty 0.212, places-v7's boxes
+0.669, 0.346, 0.144, and on places-v5 and v6 the repaint's 0.648, 0.358, 0.110): Cusco's plains
+0.0051–0.4922 (cx 0.2487), its mountain 0.4637–1.0000 (cx 0.7319); Sicily's
+plains 0.3277–0.7136 (cx 0.5207), its mountain 0.6738–0.9988 (cx 0.8363). Two
+shared lands: the line through (0.2487, 0.5207) and (0.7319, 0.8363) gives
+s = 0.3156 / 0.4832 = **0.653** and tx = 0.5207 − 0.653 × 0.2487 = **0.358**;
+the horizons 0.6213 (Cusco) and 0.5595 (Sicily) give ty = 0.5595 − 0.653 ×
+0.6213 = **0.154**. The old frame goes from the identity to `scale(0.653)`
+moved 35.8% of its width right and 15.4% of its height down -- the view pulls
+back; the moving new frame comes in from `scale(1.531)` moved 54.8% of its
+width left and 23.5% of its height up, and settles at the identity. Through
 the 1.2 s cross-fade the two plains and the two mountains lie on each other
 (the e2e measures 0.0 px apart part way), Sicily settled beneath covers the
-half throughout, and Sicily's island opens on the left. `data-camera="0.669,0.346,0.144"` while it runs (on a phone, Sicily's
-and Cusco's phone horizons make it `0.669,0.346,0.157`).
+half throughout, and Sicily's island opens on the left. `data-camera="0.653,0.358,0.154"` while it runs (on a phone, Sicily's
+and Cusco's phone horizons make it `0.653,0.358,0.166`).
 
 **One land out of order, by hand.** A: island 0.1–0.3 (cx 0.2), plains
 0.4–0.6 (cx 0.5), mountain 0.7–0.9 (cx 0.8). B: plains cx 0.3, mountain cx
@@ -3332,8 +3357,8 @@ one frame, with no mark and 1.22's style, and `data-camera` is gone.
 `src/ambience/placeCamera.ts` (`placeLandBox`, `placeCamera`, `cameraCss`,
 `cameraStep`), SceneryStrip (`PlacePanel`, `PlacePanelView`,
 `cameraFrameStyle`); `placeCamera.test.ts` (the box, the map for one, two and
-three lands, one land out of order and a swapped pair, every refusal, the CSS, the steps across renders, the counts on
-places-v7), `placesDom.test.tsx` (both frames under the move, a refused change
+three lands, one land out of order and a swapped pair, every refusal (a homeland step just under the scale
+limit and one just over it, by hand), the CSS, the steps across renders, the counts on places-v9), `placesDom.test.tsx` (both frames under the move, a refused change
 and a stage step untransformed, the settled frame bare) and
 `e2e/ambience.e2e.mjs` (step 8's `places-camera`: Plains, Mountain, Island --
 Cusco → Sicily -- and `places-camera-hawaii`: Forest ×4, Mountain ×5, Island
