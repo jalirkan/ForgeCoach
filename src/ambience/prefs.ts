@@ -77,6 +77,13 @@ export interface SceneryPrefs {
    * ({@link placesUrlOf}). Never stored, no Settings row.
    */
   places?: boolean;
+  /**
+   * Spec 1.22: `?places=places-v<n>` (exactly that: `places-v` and digits, e.g. `places-v8`) loads the places manifest
+   * of that published tag ({@link placesTagUrl}) for the page instead of FORGECOACH_PLACES_URL, so a new pack can be
+   * looked at on the live site before it is pinned. Only where the pinned places would load ({@link placesUrlOf});
+   * `?places=off` and `?scenes=off` still load none. Any other value is ignored. Never stored, no Settings row.
+   */
+  placesUrl?: string;
 }
 
 export const SCENERY_KEY = 'forgecoach.scenery';
@@ -161,6 +168,12 @@ export const FORGECOACH_SCENES_URL = 'https://cdn.jsdelivr.net/gh/jalirkan/forge
  * fetched at all.
  */
 export const FORGECOACH_PLACES_URL = 'https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7/';
+/** A places tag the page may preview with `?places=` ({@link SceneryPrefs.placesUrl}): `places-v` and digits, nothing else. */
+export const PLACES_PREVIEW_TAG = /^places-v[0-9]+$/;
+/** The places URL of a tag {@link PLACES_PREVIEW_TAG} accepts (FORGECOACH_PLACES_URL's form at that tag), else null. */
+export function placesTagUrl(tag: string): string | null {
+  return PLACES_PREVIEW_TAG.test(tag) ? `https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@${tag}/` : null;
+}
 /**
  * ForgeCoach's own pack at any tag: a stored URL that matches is the default
  * of the day it was saved, and {@link loadSceneryPrefs} replaces it with the
@@ -235,7 +248,7 @@ function switchParam(search: string, hash: string, name: string): boolean | null
   return v === 'off' || v === '0' ? false : v === 'on' || v === '1' ? true : null;
 }
 
-/** The stored prefs with the page's `?scenery=`, `?accents=`, `?fill=`, `?light=`, `?horizon=`, `?pairs=`, `?pairfull=0`, `?scenes=off` and `?places=off` applied. */
+/** The stored prefs with the page's `?scenery=`, `?accents=`, `?fill=`, `?light=`, `?horizon=`, `?pairs=`, `?pairfull=0`, `?scenes=off` and `?places=off` (or `?places=places-v<n>`) applied. */
 export function effectivePrefs(stored: SceneryPrefs, search: string, hash: string): SceneryPrefs {
   const a = switchParam(search, hash, 'accents');
   const f = switchParam(search, hash, 'fill');
@@ -249,10 +262,12 @@ export function effectivePrefs(stored: SceneryPrefs, search: string, hash: strin
   const sc = switchParam(search, hash, 'scenes');
   // Spec 1.22: likewise `?places=off` (no places for the page: the scenes instead).
   const pl = switchParam(search, hash, 'places');
+  // ... and `?places=places-v<n>` (that tag's places for the page, to look at a pack before it is pinned).
+  const plTag = placesTagUrl(sceneryParam(search, hash, 'places') ?? '');
   const withAccents =
-    a === null && f === null && l === null && hz === null && pr === null && pf !== false && sc !== false && pl !== false
+    a === null && f === null && l === null && hz === null && pr === null && pf !== false && sc !== false && pl !== false && plTag === null
       ? stored
-      : { ...stored, ...(a === null ? {} : { accents: a }), ...(f === null ? {} : { fill: f }), ...(l === null ? {} : { light: l }), ...(hz === null ? {} : { horizon: hz }), ...pairs, ...(pf === false ? { pairFull: false } : {}), ...(sc === false ? { scenes: false } : {}), ...(pl === false ? { places: false } : {}) };
+      : { ...stored, ...(a === null ? {} : { accents: a }), ...(f === null ? {} : { fill: f }), ...(l === null ? {} : { light: l }), ...(hz === null ? {} : { horizon: hz }), ...pairs, ...(pf === false ? { pairFull: false } : {}), ...(sc === false ? { scenes: false } : {}), ...(pl === false ? { places: false } : {}), ...(plTag === null ? {} : { placesUrl: plTag }) };
   const p = sceneryParam(search, hash);
   if (!p) return withAccents;
   if (p === 'off') return { ...withAccents, mode: 'off' };
@@ -329,9 +344,9 @@ export function scenesUrlOf(p: SceneryPrefs): string | null {
 /**
  * Spec 1.22: the places manifest's base URL for these prefs, or null for none: FORGECOACH_PLACES_URL on the same
  * condition as {@link scenesUrlOf} (ForgeCoach's own pack, the page not saying `?scenes=off`), unless the page said
- * `?places=off`.
+ * `?places=off`; the page's `?places=places-v<n>` ({@link SceneryPrefs.placesUrl}) names another tag on that condition.
  */
 export function placesUrlOf(p: SceneryPrefs): string | null {
   if (p.places === false || !scenesUrlOf(p)) return null;
-  return FORGECOACH_PLACES_URL;
+  return p.placesUrl ?? FORGECOACH_PLACES_URL;
 }
