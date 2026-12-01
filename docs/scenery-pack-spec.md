@@ -2894,7 +2894,14 @@ never mirrored. A half with a land the five do not name (a `wastes` slot,
 **The file.** `places.json`, at the root of its own URL: ForgeCoach's is
 `https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7/places.json`,
 loaded on 1.20's condition (the pack is ForgeCoach's own, with the
-whole-half flag and without; never with `?scenes=off`, nor `?places=off`). The
+whole-half flag and without; never with `?scenes=off`, nor `?places=off`).
+On that same condition the page's `?places=places-v<n>` (exactly `places-v`
+and digits; any other value is ignored) loads that tag's `places.json` instead,
+`https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v<n>/`, so a
+new pack can be looked at on the live site before it is pinned
+(`#ambience?places=places-v8`); like `?places=off` it is for the page only,
+never stored, and has no Settings row; `?places=off` and `?scenes=off` still
+load none. The
 pictures may live at other refs (places-v7 names its files at one,
 `@places-v7-p1`, all 31 places, 36.7 MB, under jsDelivr's 50 MB, which is per
 ref, as places-v6 did at `@places-v6-p1`, 38.0 MB, and places-v5 at
@@ -3104,7 +3111,7 @@ out); a failed piece a hidden `[data-piece-failed]` mark.
 (`pairFullPlan`'s `places`, the scene item's `place`, `pairFullChoice`'s
 `base`, `pairFullHold`), `src/ambience/pack.ts` (`loadPlaces`; scenes only
 without places), `src/ambience/prefs.ts` (`FORGECOACH_PLACES_URL`,
-`placesUrlOf`, `?places=off`), SceneryStrip (`PlacePanel`,
+`placesUrlOf`, `?places=off`, `?places=places-v<n>` / `placesTagUrl`), SceneryStrip (`PlacePanel`,
 `PlaceLandPiece`); `places.test.ts`, `places-v7.test.ts`,
 `placesDom.test.tsx`, `storyboard.test.ts` and `e2e/ambience.e2e.mjs`
 (step 8, the manifest and pictures served from disk) hold it.

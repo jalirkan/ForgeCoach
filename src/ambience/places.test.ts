@@ -30,7 +30,7 @@ import {
   type PairFullScene,
 } from './pairfull.ts';
 import { elementBiomes, halfCutOuts, makeupFromSlots, phoneElementBiomes, planHalf } from './pieces.ts';
-import { DEFAULT_PREFS, effectivePrefs, FORGECOACH_PACK_URL, FORGECOACH_PAIRS_FULL_URL, FORGECOACH_PLACES_URL, FORGECOACH_SCENES_URL, placesUrlOf, scenesUrlOf } from './prefs.ts';
+import { DEFAULT_PREFS, effectivePrefs, FORGECOACH_PACK_URL, FORGECOACH_PAIRS_FULL_URL, FORGECOACH_PLACES_URL, FORGECOACH_SCENES_URL, loadSceneryPrefs, placesTagUrl, placesUrlOf, saveSceneryPrefs, scenesUrlOf } from './prefs.ts';
 import { resolveScenery, type FetchLike } from './pack.ts';
 import { validateScenes } from './scenes.ts';
 import {
@@ -202,6 +202,54 @@ describe('spec 1.22: the file', () => {
     expect(scenesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=off', ''))).toBe(FORGECOACH_SCENES_URL);
     expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '', '#ambience?scenes=off'))).toBeNull();
     expect(effectivePrefs(DEFAULT_PREFS, '?places=on', '')).toBe(DEFAULT_PREFS);
+  });
+
+  it('?places=places-v<n> loads that tag’s places for the page, on the same condition; the pattern is strict; off wins; nothing is stored', () => {
+    const V8 = 'https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v8/';
+    expect(placesTagUrl('places-v8')).toBe(V8);
+    expect(placesTagUrl('places-v12')).toBe('https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v12/');
+    // Honoured from the page query and from the hash's query.
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', ''))).toBe(V8);
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '', '#ambience?places=places-v8'))).toBe(V8);
+    expect(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', '')).toEqual({ ...DEFAULT_PREFS, placesUrl: V8 });
+    // The scenes are untouched; only ForgeCoach's own pack loads places, and ?scenes=off still turns them off.
+    expect(scenesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', ''))).toBe(FORGECOACH_SCENES_URL);
+    expect(placesUrlOf(effectivePrefs({ ...DEFAULT_PREFS, packUrl: 'http://127.0.0.1:8650/' }, '?places=places-v8', ''))).toBeNull();
+    expect(placesUrlOf(effectivePrefs({ ...DEFAULT_PREFS, mode: 'procedural' }, '?places=places-v8', ''))).toBeNull();
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', '#ambience?scenes=off'))).toBeNull();
+    // Strict: `places-v` and digits, nothing else -- anything else is ignored and the pinned pack loads.
+    for (const v of ['places-v', 'places-v8-p1', 'places-v8.1', 'Places-v8', 'places-V8', 'pack-v10', 'v8', '8', 'places-v8/', '../places-v8', 'places-v8?x=1', 'https://example.com/', 'places-v８'] as const) {
+      expect(placesTagUrl(v)).toBeNull();
+      expect(effectivePrefs(DEFAULT_PREFS, `?places=${encodeURIComponent(v)}`, '')).toBe(DEFAULT_PREFS);
+      expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, `?places=${encodeURIComponent(v)}`, ''))).toBe(FORGECOACH_PLACES_URL);
+    }
+    // ?places=off and 0 keep working exactly as before, and win when both are given (the page query is read first).
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=off', '#ambience?places=places-v8'))).toBeNull();
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=0', ''))).toBeNull();
+    expect(placesUrlOf({ ...DEFAULT_PREFS, places: false, placesUrl: V8 })).toBeNull();
+    // Never stored: the stored prefs are read back without it, and a page's prefs carrying it are never what is saved.
+    const saved = new Map<string, string>();
+    const s = { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => void saved.set(k, v) };
+    saveSceneryPrefs({ ...DEFAULT_PREFS, placesUrl: V8 }, s);
+    expect(loadSceneryPrefs(s)).toEqual(DEFAULT_PREFS);
+    expect(loadSceneryPrefs(s).placesUrl).toBeUndefined();
+    expect(placesUrlOf(loadSceneryPrefs(s))).toBe(FORGECOACH_PLACES_URL);
+  });
+});
+
+describe('?places=places-v<n> through the loader', () => {
+  it('fetches that tag’s places.json instead of the pinned one, and carries its places', async () => {
+    const asked: string[] = [];
+    const pack = JSON.stringify(json('pack-v10.scenery.json'));
+    const fetch: FetchLike = async (u) => {
+      asked.push(u);
+      if (u.endsWith('scenery.json')) return { ok: true, status: 200, text: async () => pack };
+      if (u.endsWith('places.json')) return { ok: true, status: 200, text: async () => JSON.stringify(synthPlaces()) };
+      return { ok: false, status: 404, text: async () => '' };
+    };
+    const got = (await resolveScenery(effectivePrefs(DEFAULT_PREFS, '', '#ambience?places=places-v8'), { fetch, load: async () => undefined }))!;
+    expect(asked.filter((u) => u.endsWith('places.json'))).toEqual(['https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v8/places.json']);
+    expect(Object.keys(got.pack!.places!.places)).toHaveLength(31);
   });
 });
 
