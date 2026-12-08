@@ -1,16 +1,19 @@
 /*
- * ForgeCoach — ambience/places-v7.test.ts
+ * ForgeCoach — ambience/places-v9.test.ts
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Spec 1.22: `testdata/places-v7.places.json` is the places-v7 tag's
- * `places.json` byte for byte (2026-11-27: the 31 places and shapes of v6,
- * every place its boards from before places-v5's one-hand repaint, every pixel,
- * moved to the repaint's colour and light at large scale only; Cape Town,
- * Zanzibar and Kathmandu rolled into order again from those boards, and every
- * phone canvas recomposed round its new base -- pictures at one ref,
- * places-v7-p1, absolute URLs; every phone base 1.82:1, 2560 × 1408, the
- * desktop base 320 px down it, most phone pieces the desktop piece files at their
- * phone boxes), hash-pinned as the scenes and
+ * Spec 1.22: `testdata/places-v9.places.json` is the places-v9 tag's
+ * `places.json` byte for byte (2026-12-01, the quality pass: the 31 places,
+ * sites, stages and layout of v7, every board of every place painted again at
+ * 1920x600 from its v7 board, the concept untouched, and every phone canvas's
+ * sky and ground bands painted again and fitted to the picture; each base's
+ * `horizon` and `subjectBand`, desktop and phone, carried over from places-v7,
+ * since the board frames a picture by them and the layout is v7's -- places-v8,
+ * the same pictures with those two re-measured from the new paint, was
+ * published and never pinned -- pictures at
+ * two refs, places-v9-p1 (20 places) and places-v9-p2 (11), absolute URLs;
+ * every phone base 1.82:1, 2560 × 1408, the desktop base 320 px down it, most
+ * phone pieces the desktop piece files at their phone boxes), hash-pinned as the scenes and
  * pairs files are. A full parse: every colour set has its place, every land six
  * stages with a piece at both shapes, and the only null pieces are the five
  * homelands' stage 1 (their base is stage 1). Nothing here touches the network.
@@ -23,28 +26,41 @@ import { GEOGRAPHY } from './pairs.ts';
 import { FORGECOACH_PLACES_URL } from './prefs.ts';
 import { fetchPlaces, MAX_PLACES_MANIFEST_BYTES, placeFor, placesBytesByRef, validatePlaces } from './places.ts';
 
-const bytes = readFileSync(new URL('./testdata/places-v7.places.json', import.meta.url));
+const bytes = readFileSync(new URL('./testdata/places-v9.places.json', import.meta.url));
 const MANIFEST = `${FORGECOACH_PLACES_URL}places.json`;
 const r = validatePlaces(JSON.parse(bytes.toString('utf8')), MANIFEST);
 const PLACES = r.places!;
 
-describe('places-v7, the tagged file', () => {
+describe('places-v9, the tagged file', () => {
   it('is the tag’s file byte for byte (hash-pinned)', () => {
-    expect(bytes.length).toBe(214481);
-    expect(createHash('sha256').update(bytes).digest('hex')).toBe('ff2f838ede7d7837e3abfc77c76b3d166cacdadae071d54f07b3cc1b834b3a50');
+    expect(bytes.length).toBe(214605);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe('10f0007effbe68f64f1f35ef9b39d2b2114a301812e342d6fa973c60b37d5dee');
     expect(bytes.length).toBeLessThan(MAX_PLACES_MANIFEST_BYTES);
   });
 
   it('validates clean: 31 places, one for every set of colours, spec 1.22', () => {
     expect(r.errors).toEqual([]);
     expect(r.warnings).toEqual([]);
-    expect(PLACES).toMatchObject({ spec: '1.22', name: 'places-v7' });
+    expect(PLACES).toMatchObject({ spec: '1.22', name: 'places-v9' });
     const keys = Object.keys(PLACES.places);
     expect(keys).toHaveLength(31);
     for (let m = 1; m < 32; m++) expect(keys).toContain(GEOGRAPHY.filter((_, i) => m & (1 << i)).join('+'));
     expect(PLACES.places['island+swamp+plains+mountain']).toMatchObject({ slug: 'cartagena', name: 'Cartagena de Indias' });
     expect(PLACES.places['island+swamp+plains+forest+mountain']).toMatchObject({ slug: 'istanbul', name: 'Istanbul' });
     expect(new Set(Object.values(PLACES.places).map((p) => p!.slug)).size).toBe(31);
+  });
+
+  it('carries places-v7’s horizon and subject band (the layout is v7’s): Hawaii, Cartagena and Cusco as on v7', () => {
+    // places-v8 re-measured them from the new paint (Hawaii's horizon 0.5961); v9 keeps v7's numbers, desktop and phone.
+    const at = (slug: string) => Object.values(PLACES.places).find((p) => p!.slug === slug)!.half;
+    expect(at('hawaii').horizon).toBe(0.3501);
+    expect(at('cusco').horizon).toBe(0.6213);
+    expect(at('cusco').phone.horizon).toBe(0.5803);
+    expect(at('sicily').horizon).toBe(0.5595);
+    expect(at('cartagena').subjectBand).toEqual([0.05, 0.581]);
+    expect(at('cartagena').horizon).toBe(0.4805);
+    expect(at('cartagena').phone.subjectBand).toEqual([0.2557, 0.5574]);
+    expect(at('cartagena').phone.horizon).toBe(0.5003);
   });
 
   it('every land has six stages with a piece at both shapes; the only nulls are the homelands’ stage 1, at both shapes', () => {
@@ -80,14 +96,14 @@ describe('places-v7, the tagged file', () => {
     expect(nulls.sort()).toEqual(GEOGRAPHY.flatMap((b) => [`${b}/${b}1/half`, `${b}/${b}1/phone`]).sort());
   });
 
-  it('the phone shape: every phone base 2560 × 1408 (1.82:1); the phone pieces are the desktop files at their phone boxes but 41 with a file of their own (v6: 52, v5: 54)', () => {
+  it('the phone shape: every phone base 2560 × 1408 (1.82:1); the phone pieces are the desktop files at their phone boxes but 66 with a file of their own (v7: 41, v6: 52, v5: 54)', () => {
     let own = 0;
     for (const p of Object.values(PLACES.places)) {
       expect([p!.half.width, p!.half.height]).toEqual([2560, 800]);
       expect([p!.half.phone.width, p!.half.phone.height]).toEqual([2560, 1408]);
       for (const stages of Object.values(p!.layers)) for (const st of stages!) if (st.half && st.phone && st.phone.src !== st.half.src) own++;
     }
-    expect(own).toBe(41);
+    expect(own).toBe(66);
     // A shared phone piece is its desktop box moved 320 px down the 1408 px phone base (to the file's rounding).
     const c = PLACES.places['island+swamp+plains+mountain']!.layers.island![0]!;
     expect(c.phone!.src).toBe(c.half!.src);
@@ -110,11 +126,19 @@ describe('places-v7, the tagged file', () => {
     expect(n).toBe(16806);
   });
 
-  it('declares its files in one ref, all 31 places, under jsDelivr’s 50 MB (38,494,544 bytes, 36.7 MB)', () => {
+  it('declares its files in two refs, places-v9-p1 (20 places) and places-v9-p2 (11), each under jsDelivr’s 50 MB (40,768,390 bytes, 38.9 MB, and 22,930,234 bytes, 21.9 MB)', () => {
     const refs = placesBytesByRef(PLACES);
-    expect([...refs.keys()]).toEqual(['places-v7-p1']);
-    for (const p of Object.values(PLACES.places)) expect(p!.ref).toBe('places-v7-p1');
-    expect(refs.get('places-v7-p1')).toBe(38494544);
+    expect([...refs.keys()]).toEqual(['places-v9-p1', 'places-v9-p2']);
+    const byRef = (ref: string) => Object.values(PLACES.places).filter((p) => p!.ref === ref).map((p) => p!.slug);
+    expect(byRef('places-v9-p1')).toHaveLength(20);
+    expect(byRef('places-v9-p2')).toEqual(['hawaii', 'cambodia', 'tenochtitlan', 'java', 'machu-picchu', 'zanzibar', 'cartagena', 'sabah', 'cape-town', 'kathmandu', 'istanbul']);
+    // Every file a place names lies at its own ref.
+    for (const p of Object.values(PLACES.places)) {
+      expect(p!.half.src).toContain(`@${p!.ref}/`);
+      for (const stages of Object.values(p!.layers)) for (const st of stages!) for (const pc of [st.half, st.phone]) if (pc) expect(pc.src).toContain(`@${p!.ref}/`);
+    }
+    expect(refs.get('places-v9-p1')).toBe(40768390);
+    expect(refs.get('places-v9-p2')).toBe(22930234);
     for (const b of refs.values()) expect(b).toBeLessThan(45 * 1024 * 1024);
   });
 

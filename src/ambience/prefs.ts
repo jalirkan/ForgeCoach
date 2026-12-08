@@ -78,7 +78,7 @@ export interface SceneryPrefs {
    */
   places?: boolean;
   /**
-   * Spec 1.22: `?places=places-v<n>` (exactly that: `places-v` and digits, e.g. `places-v8`) loads the places manifest
+   * Spec 1.22: `?places=places-v<n>` (exactly that: `places-v` and digits, e.g. `places-v10`) loads the places manifest
    * of that published tag ({@link placesTagUrl}) for the page instead of FORGECOACH_PLACES_URL, so a new pack can be
    * looked at on the live site before it is pinned. Only where the pinned places would load ({@link placesUrlOf});
    * `?places=off` and `?scenes=off` still load none. Any other value is ignored. Never stored, no Settings row.
@@ -146,7 +146,19 @@ export const FORGECOACH_SCENES_URL = 'https://cdn.jsdelivr.net/gh/jalirkan/forge
 /**
  * Spec 1.22 (ambience/places.ts): ForgeCoach's places -- one real place for every set of mana colours, a base picture
  * and six pieces per land laid over it -- `places.json` at this folder's root (its pictures at the per-place refs it
- * names), loaded whenever the pack is ForgeCoach's own ({@link placesUrlOf}). `places-v7` (2026-11-27): every place is
+ * names), loaded whenever the pack is ForgeCoach's own ({@link placesUrlOf}). `places-v9` (2026-12-01) is the quality
+ * pass's pictures with places-v7's `horizon` and `subjectBand` carried over, desktop and phone: places-v8
+ * (2026-12-01), the quality pass's first index, published and never pinned, had re-measured each picture's horizon
+ * from the new paint, and it moved by more than 0.05 of the height in 10 places with neither reading reliably the true
+ * line; the pass keeps every place's layout and the board frames a picture by that number. The quality
+ * pass (~/scenery-packs/scenes-v1/tools/quality.py): v7's pictures were the low-resolution concept drafts; every board
+ * of every place is painted again at 1920x600 from its v7 board, the concept untouched -- the same sites, the same six
+ * stages per land, the same layout. A stage board still differs from the bare picture only inside its own land's site,
+ * the backdrop is one painting between stages (it stands still), what is built is as crisp as its concept board, and
+ * each phone canvas has its sky and ground bands painted again and fitted to the picture. The pack step has three
+ * gates: fine detail against the v7 board (amplitude, at least 85%), content drift from the concept board, and no
+ * hard edge where a land's ground ends. Two part refs, places-v9-p1 (20 places) and places-v9-p2 (11), since jsDelivr
+ * serves at most 50 MB a tag. places-v7 (2026-11-27): every place is
  * its boards from before the one-hand repaint (places-v5), every pixel of them, moved to the repaint's colour and light
  * at large scale only (one smooth gain field per place). The repaint had unified the look and lost the fine detail (a
  * market crowd became dabs, windows smudges); it had been judged on consistency and never held against the earlier
@@ -164,10 +176,10 @@ export const FORGECOACH_SCENES_URL = 'https://cdn.jsdelivr.net/gh/jalirkan/forge
  * 1.23's camera move; the shape is v3's (2026-11-23): each phone base is
  * 1.82:1 (2560 × 1408, the desktop panorama 320 px down it, sky above and 288 px of near ground below), because a
  * phone's half measures 2.14:1 with one row of cards and 1.61:1 with two; most phone pieces are the desktop piece files
- * at their phone boxes. places-v6, places-v5, places-v4, places-v3, places-v2 (2.22:1, too wide for two rows) and places-v1 (4:5) stay up; nothing points at them. When it loads, `scenes.json` is not
+ * at their phone boxes. places-v8, places-v7, places-v6, places-v5, places-v4, places-v3, places-v2 (2.22:1, too wide for two rows) and places-v1 (4:5) stay up; nothing points at them. When it loads, `scenes.json` is not
  * fetched at all.
  */
-export const FORGECOACH_PLACES_URL = 'https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7/';
+export const FORGECOACH_PLACES_URL = 'https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v9/';
 /** A places tag the page may preview with `?places=` ({@link SceneryPrefs.placesUrl}): `places-v` and digits, nothing else. */
 export const PLACES_PREVIEW_TAG = /^places-v[0-9]+$/;
 /** The places URL of a tag {@link PLACES_PREVIEW_TAG} accepts (FORGECOACH_PLACES_URL's form at that tag), else null. */

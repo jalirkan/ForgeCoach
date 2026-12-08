@@ -4,9 +4,9 @@
  *
  * Spec 1.22, places (places.ts): the key, the file, the composition, the plan's
  * precedence, the load gate and hold, the caption, the piece fade's state and
- * the loader. `synthPlaces()` builds a places manifest in places-v1's, places-v2's or places-v3's (places-v4's to places-v7's) shape for
+ * the loader. `synthPlaces()` builds a places manifest in places-v1's, places-v2's or places-v3's (places-v4's to places-v9's) shape for
  * all 31 colour sets with relative URLs (the shape tests); the real tagged file
- * is `testdata/places-v7.places.json`, hash-pinned in places-v7.test.ts.
+ * is `testdata/places-v9.places.json`, hash-pinned in places-v9.test.ts.
  * Nothing here touches the network.
  */
 import { describe, expect, it } from 'vitest';
@@ -192,7 +192,7 @@ describe('spec 1.22: the file', () => {
   });
 
   it('is loaded with ForgeCoach’s own pack on the scenes’ condition; ?places=off and ?scenes=off load none', () => {
-    expect(FORGECOACH_PLACES_URL).toBe('https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v7/');
+    expect(FORGECOACH_PLACES_URL).toBe('https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v9/');
     expect(placesUrlOf(DEFAULT_PREFS)).toBe(FORGECOACH_PLACES_URL);
     expect(placesUrlOf({ ...DEFAULT_PREFS, pairFull: false })).toBe(FORGECOACH_PLACES_URL);
     expect(placesUrlOf({ ...DEFAULT_PREFS, packUrl: 'http://127.0.0.1:8650/' })).toBeNull();
@@ -205,32 +205,34 @@ describe('spec 1.22: the file', () => {
   });
 
   it('?places=places-v<n> loads that tag’s places for the page, on the same condition; the pattern is strict; off wins; nothing is stored', () => {
-    const V8 = 'https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v8/';
-    expect(placesTagUrl('places-v8')).toBe(V8);
+    const V10 = 'https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v10/';
+    expect(placesTagUrl('places-v10')).toBe(V10);
+    // A tag published after the pin: never the pinned pack itself.
+    expect(V10).not.toBe(FORGECOACH_PLACES_URL);
     expect(placesTagUrl('places-v12')).toBe('https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v12/');
     // Honoured from the page query and from the hash's query.
-    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', ''))).toBe(V8);
-    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '', '#ambience?places=places-v8'))).toBe(V8);
-    expect(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', '')).toEqual({ ...DEFAULT_PREFS, placesUrl: V8 });
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v10', ''))).toBe(V10);
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '', '#ambience?places=places-v10'))).toBe(V10);
+    expect(effectivePrefs(DEFAULT_PREFS, '?places=places-v10', '')).toEqual({ ...DEFAULT_PREFS, placesUrl: V10 });
     // The scenes are untouched; only ForgeCoach's own pack loads places, and ?scenes=off still turns them off.
-    expect(scenesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', ''))).toBe(FORGECOACH_SCENES_URL);
-    expect(placesUrlOf(effectivePrefs({ ...DEFAULT_PREFS, packUrl: 'http://127.0.0.1:8650/' }, '?places=places-v8', ''))).toBeNull();
-    expect(placesUrlOf(effectivePrefs({ ...DEFAULT_PREFS, mode: 'procedural' }, '?places=places-v8', ''))).toBeNull();
-    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v8', '#ambience?scenes=off'))).toBeNull();
+    expect(scenesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v10', ''))).toBe(FORGECOACH_SCENES_URL);
+    expect(placesUrlOf(effectivePrefs({ ...DEFAULT_PREFS, packUrl: 'http://127.0.0.1:8650/' }, '?places=places-v10', ''))).toBeNull();
+    expect(placesUrlOf(effectivePrefs({ ...DEFAULT_PREFS, mode: 'procedural' }, '?places=places-v10', ''))).toBeNull();
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=places-v10', '#ambience?scenes=off'))).toBeNull();
     // Strict: `places-v` and digits, nothing else -- anything else is ignored and the pinned pack loads.
-    for (const v of ['places-v', 'places-v8-p1', 'places-v8.1', 'Places-v8', 'places-V8', 'pack-v10', 'v8', '8', 'places-v8/', '../places-v8', 'places-v8?x=1', 'https://example.com/', 'places-v８'] as const) {
+    for (const v of ['places-v', 'places-v10-p1', 'places-v10.1', 'Places-v10', 'places-V10', 'pack-v10', 'v10', '10', 'places-v10/', '../places-v10', 'places-v10?x=1', 'https://example.com/', 'places-v８'] as const) {
       expect(placesTagUrl(v)).toBeNull();
       expect(effectivePrefs(DEFAULT_PREFS, `?places=${encodeURIComponent(v)}`, '')).toBe(DEFAULT_PREFS);
       expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, `?places=${encodeURIComponent(v)}`, ''))).toBe(FORGECOACH_PLACES_URL);
     }
     // ?places=off and 0 keep working exactly as before, and win when both are given (the page query is read first).
-    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=off', '#ambience?places=places-v8'))).toBeNull();
+    expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=off', '#ambience?places=places-v10'))).toBeNull();
     expect(placesUrlOf(effectivePrefs(DEFAULT_PREFS, '?places=0', ''))).toBeNull();
-    expect(placesUrlOf({ ...DEFAULT_PREFS, places: false, placesUrl: V8 })).toBeNull();
+    expect(placesUrlOf({ ...DEFAULT_PREFS, places: false, placesUrl: V10 })).toBeNull();
     // Never stored: the stored prefs are read back without it, and a page's prefs carrying it are never what is saved.
     const saved = new Map<string, string>();
     const s = { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => void saved.set(k, v) };
-    saveSceneryPrefs({ ...DEFAULT_PREFS, placesUrl: V8 }, s);
+    saveSceneryPrefs({ ...DEFAULT_PREFS, placesUrl: V10 }, s);
     expect(loadSceneryPrefs(s)).toEqual(DEFAULT_PREFS);
     expect(loadSceneryPrefs(s).placesUrl).toBeUndefined();
     expect(placesUrlOf(loadSceneryPrefs(s))).toBe(FORGECOACH_PLACES_URL);
@@ -247,8 +249,8 @@ describe('?places=places-v<n> through the loader', () => {
       if (u.endsWith('places.json')) return { ok: true, status: 200, text: async () => JSON.stringify(synthPlaces()) };
       return { ok: false, status: 404, text: async () => '' };
     };
-    const got = (await resolveScenery(effectivePrefs(DEFAULT_PREFS, '', '#ambience?places=places-v8'), { fetch, load: async () => undefined }))!;
-    expect(asked.filter((u) => u.endsWith('places.json'))).toEqual(['https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v8/places.json']);
+    const got = (await resolveScenery(effectivePrefs(DEFAULT_PREFS, '', '#ambience?places=places-v10'), { fetch, load: async () => undefined }))!;
+    expect(asked.filter((u) => u.endsWith('places.json'))).toEqual(['https://cdn.jsdelivr.net/gh/jalirkan/forgecoach-scenery@places-v10/places.json']);
     expect(Object.keys(got.pack!.places!.places)).toHaveLength(31);
   });
 });
@@ -730,7 +732,7 @@ describe('spec 1.22: places-v2’s phone shape (a 2.22:1 phone base whose pieces
   });
 });
 
-describe('spec 1.22: places-v3’s to places-v7’s phone shape (1.82:1, 2560 × 1408, the desktop base 320 px down it)', () => {
+describe('spec 1.22: places-v3’s to places-v9’s phone shape (1.82:1, 2560 × 1408, the desktop base 320 px down it)', () => {
   // Measured at 390 × 844: a phone's half is 376 × 176 (2.14:1) with one row of cards and 376 × 234 (1.61:1) with two;
   // places-v2's 2.22:1 base was too wide for the second.
   const V3 = validatePlaces(synthPlaces('v3'), MANIFEST);

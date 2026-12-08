@@ -6,7 +6,7 @@
  * stands, the map for one and for several shared lands (hand-computed), every
  * refusal, the two frames' CSS (the new frame's shared land on the old one's at
  * every moment), the move across renders, and over the live pack's real file
- * (places-v7) how many of the 75 one-land steps move and how many are refused.
+ * (places-v9) how many of the 75 one-land steps move and how many are refused.
  * Nothing here touches the network.
  */
 import { readFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { GEOGRAPHY } from './pairs.ts';
 import { FORGECOACH_PLACES_URL } from './prefs.ts';
 import { validatePlaces, type PlacePiece, type PlaceStage } from './places.ts';
 import { halfFrameCss, type HalfArt } from './layout.ts';
-import { CAMERA_IDLE, cameraCss, cameraEnd, cameraMark, cameraStep, isCamera, placeCamera, placeLandBox, type CameraDrawn, type CameraMap, type CameraSide } from './placeCamera.ts';
+import { CAMERA_IDLE, CAMERA_MAX_SCALE, CAMERA_MIN_SCALE, cameraCss, cameraEnd, cameraMark, cameraStep, isCamera, placeCamera, placeLandBox, type CameraDrawn, type CameraMap, type CameraSide } from './placeCamera.ts';
 
 type Box = [number, number, number, number] | null;
 const pc = (b: Box): PlacePiece | null => (b ? { src: `p${b.join('_')}.webp`, x: b[0], y: b[1], w: b[2], h: b[3], width: null, height: null, bytes: null } : null);
@@ -156,6 +156,19 @@ describe('spec 1.23: refused -- a plain cross-fade', () => {
     expect(map(placeCamera(half(place({ forest: at(0.2, 0.2) })), half(place({ forest: at(0.5, 0.1) })))).s).toBeCloseTo(0.5, 12);
     expect(map(placeCamera(half(place({ forest: at(0.2, 0.2) })), half(place({ forest: at(0.5, 0.4) })))).s).toBeCloseTo(2, 12);
   });
+  it('a homeland step just under the scale limit is refused, just over it moves (Valley of Mexico → Santorini’s boxes on places-v7 and places-v9, by hand)', () => {
+    // The limit, from placeCamera.ts: s in [CAMERA_MIN_SCALE, CAMERA_MAX_SCALE] = [0.5, 2].
+    expect([CAMERA_MIN_SCALE, CAMERA_MAX_SCALE]).toEqual([0.5, 2]);
+    // One shared mountain, a homeland's one land: no other subset to try. places-v7's boxes, 0.7375 wide in A and 0.3676
+    // in B, give s = 0.3676 / 0.7375 = 0.498 < 0.5: refused, at both shapes. places-v9's (v8's), 0.7523 and 0.3793, give 0.504: moved.
+    const v7 = [place({ mountain: at(0.1668, 0.7375) }), place({ mountain: at(0.6324, 0.3676) })] as const;
+    expect(0.3676 / 0.7375).toBeLessThan(CAMERA_MIN_SCALE);
+    expect(placeCamera(half(v7[0]), half(v7[1]))).toEqual({ refused: 'scale' });
+    expect(placeCamera({ place: v7[0], phone: true }, { place: v7[1], phone: true })).toEqual({ refused: 'scale' });
+    const v9 = map(placeCamera(half(place({ mountain: at(0.1574, 0.7523) })), half(place({ mountain: at(0.6207, 0.3793) }))));
+    expect(v9.s).toBeCloseTo(0.3793 / 0.7523, 12);
+    expect(v9.s).toBeGreaterThan(CAMERA_MIN_SCALE);
+  });
   it('the shapes differ: one drawn on the phone base and the other on the desktop base, or two bases of other shapes', () => {
     expect(placeCamera({ place: a, phone: false }, { place: b, phone: true })).toEqual({ refused: 'shape' });
     expect(placeCamera(half(a), half(place({ forest: at(0.4, 0.2), mountain: at(0.7, 0.2) }, null, [2048, 800])))).toEqual({ refused: 'shape' });
@@ -272,13 +285,13 @@ describe('spec 1.23: the move across renders', () => {
   });
 });
 
-describe('spec 1.23 over the live pack (places-v7, places-v4’s boards in the repaint’s light, every place in the geography’s order)', () => {
-  const P = validatePlaces(JSON.parse(readFileSync(new URL('./testdata/places-v7.places.json', import.meta.url), 'utf8')), `${FORGECOACH_PLACES_URL}places.json`).places!;
+describe('spec 1.23 over the live pack (places-v9, the quality pass with v7’s horizons: v7’s boards painted again, every place in the geography’s order)', () => {
+  const P = validatePlaces(JSON.parse(readFileSync(new URL('./testdata/places-v9.places.json', import.meta.url), 'utf8')), `${FORGECOACH_PLACES_URL}places.json`).places!;
   const of = (lands: Biome[]) => P.places[GEOGRAPHY.filter((b) => lands.includes(b)).join('+')]!;
   const bySlug = (slug: string) => Object.values(P.places).find((p) => p!.slug === slug)!;
   const step = (from: string, to: string, phone = false) => placeCamera({ place: bySlug(from), phone }, { place: bySlug(to), phone });
 
-  it('of the 75 one-land steps (one colour more), 74 move (3 with a shared land left untracked, all into Istanbul) and one is refused on the scale, Valley of Mexico → Santorini, at both shapes', () => {
+  it('of the 75 one-land steps (one colour more), all 75 move (3 with a shared land left untracked, all into Istanbul) and none is refused, at both shapes', () => {
     for (const phone of [false, true]) {
       const tally: Record<string, number> = {};
       const partial: string[] = [];
@@ -297,45 +310,46 @@ describe('spec 1.23 over the live pack (places-v7, places-v4’s boards in the r
           n++;
         }
       expect(n).toBe(75);
-      // places-v4 refused one, Valley of Mexico → Santorini, at s 0.498; places-v5's and v6's repainted boxes gave 0.516.
-      // places-v7's pieces are cut from the boards before the repaint, so the step is refused again, as on v4.
-      expect(tally).toEqual({ move: 74, scale: 1 });
-      expect(refused).toEqual(['valley-of-mexico->santorini']);
+      // places-v4 and places-v7 refused one, Valley of Mexico → Santorini, at s 0.498; places-v5's and v6's boxes gave 0.516.
+      // places-v9's pieces (v8's, cut again from the new paintings) give 0.504: it moves, just above the limit.
+      expect(tally).toEqual({ move: 75 });
+      expect(refused).toEqual([]);
       // places-v5 left 12 untracked, each a step into Cape Town, Zanzibar, Kathmandu (then one land out of order) or
       // Istanbul. On places-v6 those three are in order, and only Istanbul's stacked island and swamp (both from the left
-      // edge, the swamp's centre left of the island's) still flip: the three four-land places that hold both. So on v7.
+      // edge, the swamp's centre left of the island's) still flip: the three four-land places that hold both. So on v7 and v9.
       expect(partial).toEqual(['zanzibar->istanbul', 'cartagena->istanbul', 'sabah->istanbul']);
     }
   });
 
   it('links in one order move on every shared land: Cusco → Sicily, Lisbon → Sicily, Angkor → Cambodia, Kyoto → Cambodia, Venice → Lisbon, Araucanía → Hawaii, Tahiti → Hawaii', () => {
     const marks: [string, string, string][] = [
-      ['cusco', 'sicily', '0.669,0.346,0.144'],
-      ['lisbon', 'sicily', '0.741,-0.021,0.130'],
-      ['angkor', 'cambodia', '1.593,-0.337,-0.473'],
-      ['kyoto', 'cambodia', '0.594,0.373,0.121'],
-      ['venice', 'lisbon', '0.545,-0.023,0.253'],
-      ['araucania', 'hawaii', '0.837,0.298,-0.196'],
-      ['tahiti', 'hawaii', '0.817,-0.088,-0.177'],
+      ['cusco', 'sicily', '0.653,0.358,0.154'],
+      ['lisbon', 'sicily', '0.729,-0.014,0.138'],
+      ['angkor', 'cambodia', '1.569,-0.320,-0.458'],
+      ['kyoto', 'cambodia', '0.614,0.364,0.109'],
+      ['venice', 'lisbon', '0.578,-0.056,0.233'],
+      ['araucania', 'hawaii', '0.821,0.306,-0.185'],
+      ['tahiti', 'hawaii', '0.775,-0.061,-0.150'],
     ];
     for (const [a, b, mark] of marks) {
       const m = map(step(a, b));
       expect(cameraMark(m), `${a} -> ${b}`).toBe(mark);
       expect(m.untracked, `${a} -> ${b}`).toEqual([]);
     }
-    // The phone base's own horizons: Cusco → Sicily 0.157, Araucanía → Hawaii -0.074.
-    expect(cameraMark(map(step('cusco', 'sicily', true)))).toBe('0.669,0.346,0.157');
-    expect(cameraMark(map(step('araucania', 'hawaii', true)))).toBe('0.837,0.298,-0.074');
+    // The phone base's own horizons: Cusco → Sicily 0.166, Araucanía → Hawaii -0.065.
+    expect(cameraMark(map(step('cusco', 'sicily', true)))).toBe('0.653,0.358,0.166');
+    expect(cameraMark(map(step('araucania', 'hawaii', true)))).toBe('0.821,0.306,-0.065');
   });
 
   it('the three places rolled into order track every shared land: Sicily → Cape Town, Kolkata → Zanzibar, Alexandria → Zanzibar, Tenochtitlan → Kathmandu', () => {
     // On places-v5 each left one land to cross-fade: Cape Town's mountain, Zanzibar's swamp and island, Kathmandu's mountain.
-    // places-v6 re-cut them into order; places-v7 rolls them again from the boards before the repaint, still in order.
+    // places-v6 re-cut them into order; places-v7 rolled them again from the boards before the repaint; places-v9 paints
+    // those boards again, still in order.
     const marks: [string, string, Biome[], string, string][] = [
-      ['sicily', 'cape-town', ['island', 'plains', 'mountain'], '1.168,-0.146,-0.113', '1.168,-0.146,-0.103'],
-      ['kolkata', 'zanzibar', ['island', 'swamp', 'forest'], '1.094,-0.090,-0.049', '1.094,-0.090,-0.049'],
-      ['alexandria', 'zanzibar', ['island', 'swamp', 'plains'], '0.791,0.003,0.082', '0.791,0.003,0.094'],
-      ['tenochtitlan', 'kathmandu', ['swamp', 'plains', 'mountain'], '1.117,-0.095,-0.015', '1.117,-0.095,-0.035'],
+      ['sicily', 'cape-town', ['island', 'plains', 'mountain'], '1.138,-0.132,-0.097', '1.138,-0.132,-0.086'],
+      ['kolkata', 'zanzibar', ['island', 'swamp', 'forest'], '1.103,-0.093,-0.054', '1.103,-0.093,-0.054'],
+      ['alexandria', 'zanzibar', ['island', 'swamp', 'plains'], '0.796,0.006,0.079', '0.796,0.006,0.092'],
+      ['tenochtitlan', 'kathmandu', ['swamp', 'plains', 'mountain'], '1.125,-0.101,-0.019', '1.125,-0.101,-0.039'],
     ];
     for (const [a, b, shared, desk, phone] of marks) {
       const m = map(step(a, b));
@@ -348,17 +362,21 @@ describe('spec 1.23 over the live pack (places-v7, places-v4’s boards in the r
   it('Istanbul’s stacked island and swamp: Zanzibar → Istanbul moves on its island, plains and forest, its swamp cross-fades', () => {
     const m = map(step('zanzibar', 'istanbul'));
     expect([m.shared, m.untracked]).toEqual([['island', 'plains', 'forest'], ['swamp']]);
-    expect(cameraMark(m)).toBe('0.749,0.108,0.167');
-    expect(cameraMark(map(step('zanzibar', 'istanbul', true)))).toBe('0.749,0.108,0.152');
+    expect(cameraMark(m)).toBe('0.759,0.105,0.162');
+    expect(cameraMark(map(step('zanzibar', 'istanbul', true)))).toBe('0.759,0.105,0.147');
   });
 
-  it('Valley of Mexico → Santorini, refused on places-v4 (s 0.498), moved on places-v5 and places-v6 (s 0.516), refused again on places-v7: s 0.498, just outside [0.5, 2]', () => {
-    // The mountain's box (the union of its six pieces) is 0.7375 of the frame wide in Valley of Mexico and 0.3676 in
-    // Santorini, v4's boxes (v5's and v6's repaint: 0.7336 and 0.3785); a homeland's one land, no other subset to try.
-    const P7 = (slug: string, land: Biome) => placeLandBox(bySlug(slug), land, false)!;
-    expect(P7('valley-of-mexico', 'mountain').w).toBeCloseTo(0.7375, 4);
-    expect(P7('santorini', 'mountain').w).toBeCloseTo(0.3676, 4);
-    expect(step('valley-of-mexico', 'santorini')).toEqual({ refused: 'scale' });
-    expect(step('valley-of-mexico', 'santorini', true)).toEqual({ refused: 'scale' });
+  it('Valley of Mexico → Santorini, refused on places-v4 and places-v7 (s 0.498), moved on places-v5 and places-v6 (s 0.516), moves on places-v9 (as on v8) just above the limit: s 0.504', () => {
+    // The mountain's box (the union of its six pieces) is 0.7523 of the frame wide in Valley of Mexico and 0.3793 in
+    // Santorini (v7, as v4: 0.7375 and 0.3676; v5 and v6: 0.7336 and 0.3785); a homeland's one land, no other subset to try.
+    // The rule is unchanged ([CAMERA_MIN_SCALE, CAMERA_MAX_SCALE]); its refusal is held on hand-made boxes above.
+    const P9 = (slug: string, land: Biome) => placeLandBox(bySlug(slug), land, false)!;
+    expect(P9('valley-of-mexico', 'mountain').w).toBeCloseTo(0.7523, 4);
+    expect(P9('santorini', 'mountain').w).toBeCloseTo(0.3793, 4);
+    const m = map(step('valley-of-mexico', 'santorini'));
+    expect([m.shared, m.untracked]).toEqual([['mountain'], []]);
+    expect(m.s).toBeGreaterThan(CAMERA_MIN_SCALE);
+    expect(cameraMark(m)).toBe('0.504,0.541,0.263');
+    expect(cameraMark(map(step('valley-of-mexico', 'santorini', true)))).toBe('0.504,0.541,0.262');
   });
 });
